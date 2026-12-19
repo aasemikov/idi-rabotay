@@ -1,39 +1,18 @@
-const main = document.querySelector("main");
-const openButton = document.querySelector("#open");
-const gift = document.querySelector("#gift");
-const sound = document.querySelector("#gift-sound");
+const sound = document.querySelector("audio");
+const enableSound = document.querySelector("button");
 
-openButton.addEventListener("click", async () => {
-  main.hidden = true;
-  gift.hidden = false;
-  gift.focus();
-  sound.currentTime = 0;
-  sound.play().catch(error => {
-    if (error.name !== "AbortError") console.warn("Не удалось воспроизвести звук", error);
-  });
-
-  if (document.fullscreenEnabled) {
-    try {
-      await gift.requestFullscreen();
-    } catch {
-      // Если браузер отклонил запрос, картинка уже занимает всё окно.
+async function playSound() {
+  try {
+    await sound.play();
+    enableSound.hidden = true;
+  } catch (error) {
+    if (error.name === "NotAllowedError") {
+      enableSound.hidden = false;
+    } else {
+      console.warn("Не удалось воспроизвести звук", error);
     }
   }
-});
-
-function closeGift() {
-  if (gift.hidden) return;
-  sound.pause();
-  if (document.fullscreenElement === gift) document.exitFullscreen();
-  gift.hidden = true;
-  main.hidden = false;
-  openButton.focus();
 }
 
-gift.addEventListener("click", closeGift);
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeGift();
-});
-document.addEventListener("fullscreenchange", () => {
-  if (!document.fullscreenElement) closeGift();
-});
+enableSound.addEventListener("click", playSound);
+window.addEventListener("load", playSound, { once: true });
