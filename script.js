@@ -1,18 +1,22 @@
 const sound = document.querySelector("audio");
-const enableSound = document.querySelector("button");
 
 async function playSound() {
   try {
     await sound.play();
-    enableSound.hidden = true;
   } catch (error) {
-    if (error.name === "NotAllowedError") {
-      enableSound.hidden = false;
-    } else {
+    if (error.name !== "NotAllowedError") {
       console.warn("Не удалось воспроизвести звук", error);
     }
   }
 }
 
-enableSound.addEventListener("click", playSound);
-window.addEventListener("load", playSound, { once: true });
+// При запрете автозапуска повторяем попытку только до начала воспроизведения.
+if (sound.paused && !sound.ended) {
+  document.addEventListener("click", playSound);
+  document.addEventListener("keydown", playSound);
+  sound.addEventListener("playing", () => {
+    document.removeEventListener("click", playSound);
+    document.removeEventListener("keydown", playSound);
+  }, { once: true });
+  playSound();
+}
